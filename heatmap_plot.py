@@ -29,13 +29,13 @@ def plot(rows, path, cohorts=COHORTS, pair_cohorts=False, region_breaks=None, do
     )
     palette = plt.get_cmap("GnBu")
     panels = [
-        (left, "A  Individual gene detection", GENES, GENES),
-        (right, "B  Same-cell RNA co-detection", [k for k, _ in PATTERNS], [v for _, v in PATTERNS]),
+        (left, "A", GENES, GENES),
+        (right, "B", [k for k, _ in PATTERNS], [v for _, v in PATTERNS]),
     ]
     for ax, title, keys, labels in panels[:1] if dot_overlap else panels:
         values = np.array([[row[key][0] for key in keys] for row in rows])
         img = ax.imshow(values, cmap=palette, norm=Normalize(0, 100), aspect="auto")
-        ax.set_title(title, loc="left", pad=45, fontweight="bold", fontsize=12)
+        ax.set_title(title, loc="left", y=1.09, pad=0, fontweight="bold", fontsize=12)
         ax.set_xticks(range(len(labels)), labels, fontsize=10 if ax is left else 9)
         ax.xaxis.tick_top()
         ax.tick_params(length=0, pad=7)
@@ -56,7 +56,7 @@ def plot(rows, path, cohorts=COHORTS, pair_cohorts=False, region_breaks=None, do
             ax.text(j, i, f"{value:.1f}", ha="center", va="center", fontsize=10,
                     color="white" if value >= 65 else "#142631")
     if dot_overlap:
-        right.set_title("B  Same-cell RNA co-detection", loc="left", pad=45,
+        right.set_title("B", loc="left", y=1.09, pad=0,
                         fontweight="bold", fontsize=12)
         right.set_xlim(-2, 100)
         right.set_ylim(len(rows) - 0.5, -0.5)
@@ -85,7 +85,7 @@ def plot(rows, path, cohorts=COHORTS, pair_cohorts=False, region_breaks=None, do
     for i, label in enumerate(cohorts.values()):
         left.text(-0.59, i * 3 + 1, label, transform=left.get_yaxis_transform(),
                   va="center", fontsize=9, fontweight="bold", color="#204451")
-    top, bottom = (0.85, 0.16) if pair_cohorts else (0.74, 0.21)
+    top, bottom = (0.91, 0.16) if pair_cohorts else (0.74, 0.21)
     fig.subplots_adjust(left=0.29, right=0.98, top=top, bottom=bottom, wspace=0.09 if dot_overlap else 0.045)
     scale_y = 0.104 if pair_cohorts else 0.144
     cax = fig.add_axes([0.29, scale_y, 0.24, 0.018])

@@ -43,9 +43,7 @@ def main():
                  if row[0] in CELL_TYPES]
         for label, rows, name in [(mouse_label, mouse, "mouse"), (human_label, human, "human")]:
             assert [row[0] for row in rows] == CELL_TYPES
-            individuals = sorted({row[2] for row in rows})
-            count = str(individuals[0]) if len(individuals) == 1 else f"{individuals[0]}–{individuals[-1]}"
-            cohorts[region, name] = f"{label}\n{count} {'mice' if name == 'mouse' else 'donors'}"
+            cohorts[region, name] = label
             tiles.extend(row[3] for row in rows)
             print(region, name, flush=True)
             for cell_type, cells, donors, values in rows:
@@ -57,11 +55,7 @@ def main():
             wanted = {"Astrocytes", "OPCs", "Oligodendrocytes"}
             lifespan_rows = [row for row in overall if row[0] in wanted]
             assert [row[0].removesuffix("s") for row in lifespan_rows] == CELL_TYPES
-            donor_counts = [row[2] for row in lifespan_rows]
-            cohorts[region, "lifespan"] = (
-                "Human · prefrontal cortex\nLifespan atlas (Yang, 2026)\n"
-                f"{min(donor_counts)}–{max(donor_counts)} donors"
-            )
+            cohorts[region, "lifespan"] = "Human · prefrontal cortex\nLifespan atlas (Yang, 2026)"
             tiles.extend(row[3] for row in lifespan_rows)
         breaks.append(len(tiles))
     plot(tiles, args.figure, cohorts=cohorts, pair_cohorts=True,

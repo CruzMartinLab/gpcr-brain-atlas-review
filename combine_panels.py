@@ -2,8 +2,7 @@
 import argparse
 from pathlib import Path
 
-from PIL import Image, ImageChops, ImageDraw, ImageFont
-from matplotlib.font_manager import FontProperties, findfont
+from PIL import Image, ImageChops, ImageDraw
 
 
 def trim_bottom(panel, padding):
@@ -33,9 +32,6 @@ def main():
         figure.paste(upset, (left_margin, panel_c_top))
         draw = ImageDraw.Draw(figure)
         draw.line((100, heatmaps.height, width - 100, heatmaps.height), fill="#ccd6da", width=3)
-        font_path = findfont(FontProperties(family="DejaVu Sans", weight="bold"))
-        font = ImageFont.truetype(font_path, size=65)
-        draw.text((205, panel_c_top + round(upset_image.height * 0.035)), "C", font=font, fill="#142631")
         figure.save(args.output, dpi=(300, 300))
 
 

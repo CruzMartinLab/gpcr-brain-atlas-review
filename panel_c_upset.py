@@ -3,12 +3,14 @@ import argparse
 from pathlib import Path
 
 import matplotlib.pyplot as plt
+from matplotlib.patches import Patch
 import numpy as np
 import pandas as pd
 
 GENES = ["GPRC5B", "GPR17", "GPR37L1"]
 GROUPS = [("Astro", "Astrocytes"), ("OPC", "OPCs"), ("Oligo", "Oligodendrocytes")]
 COMBINATIONS = [1, 2, 4, 3, 5, 6, 7]
+OTHER_COLOR = "#8197a5"
 COLORS = {5: "#007a79", 7: "#a04332"}
 
 
@@ -34,18 +36,15 @@ def summarize(path):
 def plot(results, output):
     fig, axes = plt.subplots(2, 3, figsize=(13.8, 5.6),
                              gridspec_kw={"height_ratios": [4.0, 1.08]}, sharex="col")
-    fig.subplots_adjust(left=0.10, right=0.98, top=0.78, bottom=0.17, wspace=0.15, hspace=0.08)
-    fig.text(0.055, 0.93, "Exact GPCR RNA combinations in human prefrontal glia",
-             fontsize=17, weight="bold", color="#142631")
-    fig.text(0.055, 0.875, "Yang lifespan atlas (2026)  ·  Donor medians",
-             fontsize=11, color="#405669")
+    fig.subplots_adjust(left=0.10, right=0.98, top=0.90, bottom=0.10, wspace=0.15, hspace=0.08)
+    fig.text(0.055, 0.94, "C", fontsize=12, fontweight="bold")
     x = np.arange(len(COMBINATIONS))
     ymax = 5 + 10 * np.ceil(max(rates[COMBINATIONS].max() for _, _, _, rates in results) / 10)
-    for i, (name, donors, nuclei, rates) in enumerate(results):
+    for i, (name, _, _, rates) in enumerate(results):
         bars, matrix = axes[:, i]
         values = rates.loc[COMBINATIONS]
-        bars.bar(x, values, width=0.68, color=[COLORS.get(b, "#8197a5") for b in COMBINATIONS], zorder=3)
-        bars.set_title(f"{name}  ·  {donors} donors", fontsize=13, weight="bold", pad=10)
+        bars.bar(x, values, width=0.68, color=[COLORS.get(b, OTHER_COLOR) for b in COMBINATIONS], zorder=3)
+        bars.set_title(name, fontsize=13, weight="bold", pad=10)
         bars.set_ylim(0, ymax)
         bars.set_yticks(np.arange(0, ymax, 10))
         bars.grid(axis="y", lw=0.7, color="#e0e7e9")
@@ -68,8 +67,14 @@ def plot(results, output):
         matrix.set(xlim=(-0.6, 6.6), ylim=(2.45, -0.45))
         matrix.set_yticks(range(3), GENES if i == 0 else [""]*3, fontsize=11)
         matrix.tick_params(axis="both", length=0, labelbottom=False)
-        matrix.text(0.5, -0.2, f"None detected: {rates[0]:.1f}%   ·   {nuclei:,} nuclei",
-                    ha="center", va="top", transform=matrix.transAxes, color="#405669", fontsize=9)
+    axes[0, 1].legend(
+        handles=[
+            Patch(facecolor=COLORS[5], label="GPRC5B + GPR37L1 only"),
+            Patch(facecolor=COLORS[7], label="All three GPCRs"),
+            Patch(facecolor=OTHER_COLOR, label="Other combinations"),
+        ],
+        loc="upper left", bbox_to_anchor=(0.04, 0.97), frameon=False, fontsize=9.5,
+    )
     fig.savefig(output, dpi=300, facecolor="white")
     plt.close(fig)
 
