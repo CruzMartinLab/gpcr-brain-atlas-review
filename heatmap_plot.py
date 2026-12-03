@@ -36,13 +36,13 @@ def plot(rows, path, cohorts=COHORTS, pair_cohorts=False, region_breaks=None, do
         values = np.array([[row[key][0] for key in keys] for row in rows])
         img = ax.imshow(values, cmap=palette, norm=Normalize(0, 100), aspect="auto")
         ax.set_title(title, loc="left", pad=45, fontweight="bold", fontsize=12)
-        ax.set_xticks(range(len(labels)), labels, fontsize=9)
+        ax.set_xticks(range(len(labels)), labels, fontsize=10 if ax is left else 9)
         ax.xaxis.tick_top()
         ax.tick_params(length=0, pad=7)
         for spine in ax.spines.values():
             spine.set_visible(False)
         ax.set_yticks(range(len(rows)), CELL_TYPES * len(cohorts) if ax is left else [""] * len(rows),
-                      fontsize=9)
+                      fontsize=9.5)
         for i in range(len(rows) - 1):
             if (i + 1) % 3 == 0:
                 major_break = ((i + 1) % 6 == 0 if region_breaks is None else i + 1 in region_breaks)
@@ -53,7 +53,7 @@ def plot(rows, path, cohorts=COHORTS, pair_cohorts=False, region_breaks=None, do
         for j in range(len(keys) - 1):
             ax.axvline(j + 0.5, color="white", lw=0.8)
         for (i, j), value in np.ndenumerate(values):
-            ax.text(j, i, f"{value:.1f}", ha="center", va="center", fontsize=9,
+            ax.text(j, i, f"{value:.1f}", ha="center", va="center", fontsize=10,
                     color="white" if value >= 65 else "#142631")
     if dot_overlap:
         right.set_title("B  Same-cell RNA co-detection", loc="left", pad=45,
@@ -91,7 +91,7 @@ def plot(rows, path, cohorts=COHORTS, pair_cohorts=False, region_breaks=None, do
     cax = fig.add_axes([0.29, scale_y, 0.24, 0.018])
     bar = fig.colorbar(img, cax=cax, orientation="horizontal", ticks=[0, 25, 50, 75, 100])
     bar.outline.set_visible(False)
-    bar.ax.tick_params(labelsize=8, length=2)
-    fig.text(0.55, scale_y + 0.001, "RNA detected (%)" if dot_overlap else "Cells or nuclei with detected RNA (%)", fontsize=9)
+    bar.ax.tick_params(labelsize=9, length=2)
+    fig.text(0.55, scale_y + 0.001, "RNA detected (%)" if dot_overlap else "Cells or nuclei with detected RNA (%)", fontsize=10)
     fig.savefig(path, dpi=300, facecolor="white")
     plt.close(fig)

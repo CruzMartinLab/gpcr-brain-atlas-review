@@ -32,28 +32,28 @@ def summarize(path):
 
 
 def plot(results, output):
-    fig, axes = plt.subplots(2, 3, figsize=(12.2, 5.15),
+    fig, axes = plt.subplots(2, 3, figsize=(13.8, 5.6),
                              gridspec_kw={"height_ratios": [4.0, 1.08]}, sharex="col")
-    fig.subplots_adjust(left=0.105, right=0.98, top=0.78, bottom=0.18, wspace=0.18, hspace=0.08)
+    fig.subplots_adjust(left=0.10, right=0.98, top=0.78, bottom=0.17, wspace=0.15, hspace=0.08)
     fig.text(0.055, 0.93, "Exact GPCR RNA combinations in human prefrontal glia",
              fontsize=17, weight="bold", color="#142631")
     fig.text(0.055, 0.875, "Yang lifespan atlas (2026)  ·  Donor medians",
-             fontsize=10, color="#405669")
+             fontsize=11, color="#405669")
     x = np.arange(len(COMBINATIONS))
     ymax = 5 + 10 * np.ceil(max(rates[COMBINATIONS].max() for _, _, _, rates in results) / 10)
     for i, (name, donors, nuclei, rates) in enumerate(results):
         bars, matrix = axes[:, i]
         values = rates.loc[COMBINATIONS]
         bars.bar(x, values, width=0.68, color=[COLORS.get(b, "#8197a5") for b in COMBINATIONS], zorder=3)
-        bars.set_title(f"{name}  ·  {donors} donors", fontsize=11, weight="bold", pad=10)
+        bars.set_title(f"{name}  ·  {donors} donors", fontsize=13, weight="bold", pad=10)
         bars.set_ylim(0, ymax)
         bars.set_yticks(np.arange(0, ymax, 10))
         bars.grid(axis="y", lw=0.7, color="#e0e7e9")
-        bars.tick_params(axis="both", length=0, labelsize=8, labelbottom=False, labelleft=i == 0)
+        bars.tick_params(axis="both", length=0, labelsize=10, labelbottom=False, labelleft=i == 0)
         if i == 0:
-            bars.set_ylabel("Nuclei per donor (%)", fontsize=9)
+            bars.set_ylabel("Nuclei per donor (%)", fontsize=10)
         for j, rate in enumerate(values):
-            bars.text(j, rate + 0.9, f"{rate:.1f}", ha="center", va="bottom", fontsize=8)
+            bars.text(j, rate + 0.9, f"{rate:.1f}", ha="center", va="bottom", fontsize=10)
         for group in (bars, matrix):
             for spine in group.spines.values():
                 spine.set_visible(False)
@@ -66,10 +66,10 @@ def plot(results, output):
             matrix.vlines(j, min(active), max(active), color=color, lw=1.6, zorder=2)
             matrix.scatter([j]*len(active), active, color=color, s=29, zorder=3)
         matrix.set(xlim=(-0.6, 6.6), ylim=(2.45, -0.45))
-        matrix.set_yticks(range(3), GENES if i == 0 else [""]*3, fontsize=9)
+        matrix.set_yticks(range(3), GENES if i == 0 else [""]*3, fontsize=11)
         matrix.tick_params(axis="both", length=0, labelbottom=False)
         matrix.text(0.5, -0.2, f"None detected: {rates[0]:.1f}%   ·   {nuclei:,} nuclei",
-                    ha="center", va="top", transform=matrix.transAxes, color="#405669", fontsize=8)
+                    ha="center", va="top", transform=matrix.transAxes, color="#405669", fontsize=9)
     fig.savefig(output, dpi=300, facecolor="white")
     plt.close(fig)
 
